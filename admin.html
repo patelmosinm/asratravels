@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASRA Admin Dashboard</title>
+    <!-- Use same fonts for consistency -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/ethnocentric" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-blue: #0056b3;
+            --dark-bg: #1a1a2e;
+            --radius: 8px;
+            --font-main: 'Poppins', sans-serif;
+            --font-brand: 'Ethnocentric Rg', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            margin: 0;
+            background: #f4f6f9;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: var(--dark-bg);
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .admin-logo {
+            font-family: var(--font-brand);
+            color: var(--primary-blue);
+            font-size: 24px;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #004494;
+        }
+
+        .error-msg {
+            color: red;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Dashboard (Hidden by default) */
+        #dashboard {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--dark-bg);
+            color: white;
+            position: fixed;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            font-family: var(--font-brand);
+            font-size: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: 0.3s;
+        }
+
+        .sidebar-menu li:hover,
+        .sidebar-menu li.active {
+            background: rgba(255, 255, 255, 0.05);
+            border-left-color: var(--primary-blue);
+        }
+
+        .sidebar-menu i {
+            width: 25px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .btn-logout {
+            padding: 8px 15px;
+            background: #eee;
+            color: #333;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .data-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .data-item {
+            border: 1px solid #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .data-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .data-details {
+            padding: 10px;
+        }
+
+        .data-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-primary-sm {
+            background: var(--primary-blue);
+        }
+
+        /* Form Styling */
+        .add-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .img-preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            border: 1px dashed #ccc;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Login View -->
+    <div id="login-view" class="login-container">
+        <div class="login-card">
+            <span class="admin-logo">ASRA <span
+                    style="font-family: var(--font-main); font-size:12px; display:block; letter-spacing:2px; margin-top:5px; color:#666;">ADMIN
+                    PANEL</span></span>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn-login">Login</button>
+                <div class="error-msg" id="login-error">Invalid credentials</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboard">
+        <div class="sidebar">
+            <div class="sidebar-header">ASRA ADMIN</div>
+            <ul class="sidebar-menu">
+                <li class="active" onclick="showSection('hero-section', this)"><i class="fa-solid fa-images"></i> Hero
+                    Images</li>
+                <li onclick="showSection('vehicles-section', this)"><i class="fa-solid fa-car"></i> Vehicles</li>
+                <li onclick="showSection('packages-section', this)"><i class="fa-solid fa-suitcase"></i> Packages</li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <div class="header-bar">
+                <h2>Dashboard</h2>
+                <a href="index.html" class="btn-logout" onclick="logout()">Logout</a>
+            </div>
+
+            <!-- Hero Images Section -->
+            <div id="hero-section" class="content-section active">
+                <div class="card">
+                    <h3>Add New Slide Image</h3>
+                    <form id="hero-form" class="add-form">
+                        <div class="form-group full-width">
+                            <label>Image (URL or Browse)</label>
+                            <input type="file" id="hero-file" accept="image/*"
+                                onchange="handleFileSelect(event, 'preview-hero', 'hero-url')">
+                            <input type="url" id="hero-url" placeholder="https://example.com/image.jpg"
+                                style="margin-top: 5px;">
+                            <img id="preview-hero" class="img-preview">
+                        </div>
+                        <button type="submit" id="btn-hero-submit" class="btn-login" style="width: auto;">Add
+                            Image</button>
+                    </form>
+                </div>
+                <h3>Current Slides (Best Fit: 1920x800)</h3>
+                <div id="hero-list" class="data-list">
+                    <!-- JS renders items here -->
+                </div>
+            </div>
+
+            <!-- Vehicles Section -->
+            <div id="vehicles-section" class="content-section">
+                <div class="card">
+                    <h3>Add New Vehicle</h3>
+                    <form id="vehicle-form" class="add-form">
+                        <div class="form-group">
+                            <label>Vehicle Name</label>
+                            <input type="text" id="v-name" placeholder="e.g. Innova Crysta" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Capacity</label>
+                            <input type="text" id="v-capacity" placeholder="e.g. 7 Passengers" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Image (URL or Browse)</label>
+                            <input type="file" id="v-file" accept="image/*"
+                                onchange="handleFileSelect(event, 'preview-v', 'v-image')">
+                            <input type="url" id="v-image" placeholder="https://..." style="margin-top: 5px;">
+                            <img id="preview-v" class="img-preview">
+                        </div>
+                        <button type="submit" id="btn-vehicle-submit" class="btn-login" style="width: auto;">Add
+                            Vehicle</button>
+                    </form>
+                </div>
+                <h3>Current Vehicles</h3>
+                <div id="vehicle-list" class="data-list"></div>
+            </div>
+
+            <!-- Packages Section -->
+            <div id="packages-section" class="content-section">
+                <div class="card">
+                    <h3>Add New Package</h3>
+                    <form id="package-form" class="add-form">
+                        <div class="form-group">
+                            <label>Package Name</label>
+                            <input type="text" id="p-name" placeholder="e.g. Manali Tour" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Badge</label>
+                            <input type="text" id="p-badge" placeholder="e.g. Popular" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="p-location" placeholder="e.g. Manali - Shimla" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Image (URL or Browse)</label>
+                            <input type="file" id="p-file" accept="image/*"
+                                onchange="handleFileSelect(event, 'preview-p', 'p-image')">
+                            <input type="url" id="p-image" placeholder="https://..." style="margin-top: 5px;">
+                            <img id="preview-p" class="img-preview">
+                        </div>
+                        <button type="submit" id="btn-package-submit" class="btn-login full-width"
+                            style="width: auto;">Add Package</button>
+                    </form>
+                </div>
+                <h3>Current Packages</h3>
+                <div id="package-list" class="data-list"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        // Use a simpler inline script (or separate admin.js) for admin logic
+
+        // Global State for Edit Mode
+        let editState = {
+            mode: false,
+            type: null, // 'hero', 'vehicle', 'package'
+            index: null
+        };
+
+        // 1. Auth Check
+        function checkAuth() {
+            if (sessionStorage.getItem('asraAdmin') === 'true') {
+                document.getElementById('login-view').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                loadDashboardData();
+            } else {
+                document.getElementById('login-view').style.display = 'flex';
+                document.getElementById('dashboard').style.display = 'none';
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            if (u === 'Admin' && p === 'Spiderman@9822') {
+                sessionStorage.setItem('asraAdmin', 'true');
+                checkAuth();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        });
+
+        function logout() {
+            sessionStorage.removeItem('asraAdmin');
+            window.location.reload();
+        }
+
+        // 2. Navigation
+        window.showSection = function (id, el) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+
+            document.querySelectorAll('.sidebar-menu li').forEach(l => l.classList.remove('active'));
+            el.classList.add('active');
+
+            resetForms(); // Clear any active edits when switching tabs
+        }
+
+        // Helper: File Selection & Preview
+        window.handleFileSelect = function (event, previewId, urlInputId) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const result = e.target.result;
+                    document.getElementById(previewId).src = result;
+                    document.getElementById(previewId).style.display = 'block';
+                    // Automatically set the URL input to the base64 string
+                    document.getElementById(urlInputId).value = result;
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // Helper: Reset Forms
+        function resetForms() {
+            document.querySelectorAll('form').forEach(f => f.reset());
+            document.querySelectorAll('.img-preview').forEach(img => {
+                img.style.display = 'none';
+                img.src = '';
+            });
+
+            // Reset Edit State
+            editState = { mode: false, type: null, index: null };
+            document.getElementById('btn-hero-submit').innerText = 'Add Image';
+            document.getElementById('btn-vehicle-submit').innerText = 'Add Vehicle';
+            document.getElementById('btn-package-submit').innerText = 'Add Package';
+        }
+
+        // 3. Render Data
+        function loadDashboardData() {
+            const data = getAsraData();
+
+            // Hero Images
+            const heroList = document.getElementById('hero-list');
+            heroList.innerHTML = '';
+            data.heroImages.forEach((url, index) => {
+                heroList.innerHTML += `
+                    <div class="data-item">
+                        <img src="${url}">
+                        <div class="data-details">
+                            <div class="data-actions">
+                                <button class="btn-sm btn-primary-sm" onclick="editHero(${index})">Edit</button>
+                                <button class="btn-sm btn-danger" onclick="deleteHero(${index})">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Vehicles
+            const vList = document.getElementById('vehicle-list');
+            vList.innerHTML = '';
+            data.vehicles.forEach((v, index) => {
+                vList.innerHTML += `
+                    <div class="data-item">
+                        <img src="${v.image}">
+                        <div class="data-details">
+                            <b>${v.name}</b><br>
+                            <small>${v.capacity}</small>
+                            <div class="data-actions">
+                                <button class="btn-sm btn-primary-sm" onclick="editVehicle(${index})">Edit</button>
+                                <button class="btn-sm btn-danger" onclick="deleteVehicle(${index})">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Packages
+            const pList = document.getElementById('package-list');
+            pList.innerHTML = '';
+            data.packages.forEach((p, index) => {
+                pList.innerHTML += `
+                    <div class="data-item">
+                        <img src="${p.image}">
+                        <div class="data-details">
+                            <b>${p.name}</b><br>
+                            <small>${p.badge} | ${p.location}</small>
+                            <div class="data-actions">
+                                <button class="btn-sm btn-primary-sm" onclick="editPackage(${index})">Edit</button>
+                                <button class="btn-sm btn-danger" onclick="deletePackage(${index})">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // 4. CRUD Operations & Edit Logic
+
+        // --- HERO ---
+        window.editHero = function (index) {
+            const data = getAsraData();
+            const url = data.heroImages[index];
+
+            document.getElementById('hero-url').value = url;
+            document.getElementById('preview-hero').src = url;
+            document.getElementById('preview-hero').style.display = 'block';
+
+            document.getElementById('btn-hero-submit').innerText = 'Update Image';
+            editState = { mode: true, type: 'hero', index: index };
+
+            // Scroll to form
+            document.getElementById('hero-form').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        document.getElementById('hero-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const url = document.getElementById('hero-url').value;
+            const data = getAsraData();
+
+            if (editState.mode && editState.type === 'hero') {
+                data.heroImages[editState.index] = url;
+                alert('Image Updated!');
+            } else {
+                data.heroImages.push(url);
+                alert('Image Added!');
+            }
+
+            saveData(data);
+            resetForms();
+            loadDashboardData();
+        });
+
+        window.deleteHero = function (index) {
+            if (!confirm('Delete this image?')) return;
+            const data = getAsraData();
+            data.heroImages.splice(index, 1);
+            saveData(data);
+            loadDashboardData();
+        };
+
+        // --- VEHICLE ---
+        window.editVehicle = function (index) {
+            const data = getAsraData();
+            const v = data.vehicles[index];
+
+            document.getElementById('v-name').value = v.name;
+            document.getElementById('v-capacity').value = v.capacity;
+            document.getElementById('v-image').value = v.image;
+            document.getElementById('preview-v').src = v.image;
+            document.getElementById('preview-v').style.display = 'block';
+
+            document.getElementById('btn-vehicle-submit').innerText = 'Update Vehicle';
+            editState = { mode: true, type: 'vehicle', index: index };
+
+            document.getElementById('vehicle-form').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        document.getElementById('vehicle-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const data = getAsraData();
+
+            const newVehicle = {
+                id: editState.mode ? data.vehicles[editState.index].id : Date.now(),
+                name: document.getElementById('v-name').value,
+                capacity: document.getElementById('v-capacity').value,
+                image: document.getElementById('v-image').value
+            };
+
+            if (editState.mode && editState.type === 'vehicle') {
+                data.vehicles[editState.index] = newVehicle;
+                alert('Vehicle Updated!');
+            } else {
+                data.vehicles.push(newVehicle);
+                alert('Vehicle Added!');
+            }
+
+            saveData(data);
+            resetForms();
+            loadDashboardData();
+        });
+
+        window.deleteVehicle = function (index) {
+            if (!confirm('Delete this vehicle?')) return;
+            const data = getAsraData();
+            data.vehicles.splice(index, 1);
+            saveData(data);
+            loadDashboardData();
+        };
+
+        // --- PACKAGE ---
+        window.editPackage = function (index) {
+            const data = getAsraData();
+            const p = data.packages[index];
+
+            document.getElementById('p-name').value = p.name;
+            document.getElementById('p-badge').value = p.badge;
+            document.getElementById('p-location').value = p.location;
+            document.getElementById('p-image').value = p.image;
+            document.getElementById('preview-p').src = p.image;
+            document.getElementById('preview-p').style.display = 'block';
+
+            document.getElementById('btn-package-submit').innerText = 'Update Package';
+            editState = { mode: true, type: 'package', index: index };
+
+            document.getElementById('package-form').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        document.getElementById('package-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const data = getAsraData();
+
+            const newPackage = {
+                id: editState.mode ? data.packages[editState.index].id : Date.now(),
+                name: document.getElementById('p-name').value,
+                badge: document.getElementById('p-badge').value,
+                location: document.getElementById('p-location').value,
+                image: document.getElementById('p-image').value
+            };
+
+            if (editState.mode && editState.type === 'package') {
+                data.packages[editState.index] = newPackage;
+                alert('Package Updated!');
+            } else {
+                data.packages.push(newPackage);
+                alert('Package Added!');
+            }
+
+            saveData(data);
+            resetForms();
+            loadDashboardData();
+        });
+
+        window.deletePackage = function (index) {
+            if (!confirm('Delete this package?')) return;
+            const data = getAsraData();
+            data.packages.splice(index, 1);
+            saveData(data);
+            loadDashboardData();
+        };
+
+        // Disable right-click
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // Initialize
+        checkAuth();
+
+    </script>
+</body>
+
+</html>
